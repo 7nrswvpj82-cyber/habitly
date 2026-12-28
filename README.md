@@ -3,13 +3,20 @@
 Daily habit, routine, food and goals tracker — clean, minimal, Pinterest-style.
 
 ## Features
-- Daily routine: wake 9:15 AM, leave 10:30 AM, office login 11:30 AM, lunch 2:00 PM, logout 8:30 PM, home 9:30 PM, dinner 10:00 PM, gym/sleep flexible
-- Food tracking (vegetarian): breakfast / lunch / dinner / snacks, calories, protein, sugar, water
+- **Fully editable routine for anyone** — not fixed to one person's day:
+  - Starter templates: Office, Student, Work from home, Fitness
+  - Edit any block's name and time (or set it Flexible)
+  - Add your own blocks, delete blocks, reorder with up/down
+  - Reset back to a starter template anytime
+  - Your routine saves automatically in your browser (localStorage)
+- Food tracking: breakfast / lunch / dinner / snacks, calories, protein, sugar, water
 - Goals linked to habits, Mon–Sun week view, score: Moving / Slipping / Sitting
 - Data saved in your browser (localStorage) — no account needed for this version
+- **Habitly Premium (coming soon, placeholder only):** AI coach, meal-photo analysis, weekly reports, login & cloud sync, smart reminders. No payment is live yet.
 
 ## Run
 Open `index.html`, or enable GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
 
-## Next step
-Login + backend database so each user syncs data across phone and computer.
+## Next steps
+1. Login + backend database so each user syncs data across phone and computer.
+2. Subscription/payment (e.g. Razorpay for India / Stripe globally) to unlock Premium features — only when the owner decides to launch it.
