@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habitly — Daily habit, routine, food & goals tracker</title><link rel="icon" href="logo.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff7f2;color:#111}
+header{position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #f3e2d8;z-index:2}
+header img{width:42px;height:42px}header b{font-size:26px;letter-spacing:-.5px}header span{color:#777;margin-left:auto;font-size:14px}
+main{max-width:1180px;margin:auto;padding:24px 18px 60px}.hero{background:linear-gradient(135deg,#ffe4ec,#e0e7ff 55%,#dcfce7);border-radius:28px;padding:30px;margin-bottom:20px}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 8px;letter-spacing:-1px}.hero p{color:#444;max-width:680px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}.card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+.card h2{margin:0 0 14px;font-size:20px}.pastel1{background:#fff1f2}.pastel2{background:#eef2ff}.pastel3{background:#f0fdf4}.pastel4{background:#fffbeb}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)}.row:last-child{border:0}
+.time{font-weight:700;min-width:82px}.row small{color:#666;display:block}button{border:0;border-radius:999px;padding:9px 14px;background:#111;color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#fff;color:#111;border:1px solid #ddd}button.done{background:#22c55e}button.skip{background:#f59e0b}
+input,select{width:100%;padding:11px 12px;border:1px solid #e5e5e5;border-radius:14px;margin:5px 0;background:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}.stat{background:#fff;border-radius:18px;padding:14px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#666}
+.week{display:grid;grid-template-columns:1fr repeat(7,38px);gap:6px;align-items:center;margin:10px 0}.day{height:38px;border-radius:50%;background:#eee;color:#111;padding:0}.day.on{background:#22c55e;color:#fff}.day.skipped{background:#fbbf24}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#dcfce7;font-size:12px;font-weight:700}.badge.slip{background:#fef3c7}.badge.sit{background:#ffe4e6}
+footer{text-align:center;color:#777;padding:30px}@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.week{grid-template-columns:1fr repeat(7,32px)}.day{height:32px}}
+</style></head><body>
+<header><img src="logo.svg" alt="Habitly logo"><b>Habitly</b><span id="today"></span></header>
+<main>
+<section class="hero"><h1>Small habits.<br>Big progress.</h1><p>Track your routine, vegetarian food, water and goals in one clean place. Each goal sits next to the habits that get you there, with your whole week on one screen and a simple score.</p><div class="stats" id="stats"></div></section>
+<div class="grid">
+<section class="card pastel1"><h2>☀️ Today's routine</h2><div id="routine"></div></section>
+<section class="card pastel2"><h2>🥗 Food & water</h2>
+<select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select>
+<input id="mealName" placeholder="What did you eat? e.g. 2 roti, dal, paneer">
+<input id="cal" type="number" placeholder="Calories"><input id="pro" type="number" placeholder="Protein (g)"><input id="sug" type="number" placeholder="Sugar (g)">
+<button onclick="addMeal()">Add food</button> <button class="alt" onclick="addWater(250)">+250 ml water</button> <button class="alt" onclick="addWater(500)">+500 ml</button>
+<div id="meals"></div></section>
+<section class="card pastel3"><h2>🎯 Goals & habits</h2>
+<input id="goalName" placeholder="Goal e.g. Get fit"><input id="habitName" placeholder="Habit e.g. Gym">
+<button onclick="addGoal()">Add goal + habit</button>
+<div id="goals"></div></section>
+<section class="card pastel4"><h2>⭐ Week score</h2><p id="scoreText"></p><p style="color:#666;line-height:1.5">Tap a day circle: once = done, again = skipped, again = clear.<br><b>Moving</b> = on pace · <b>Slipping</b> = behind · <b>Sitting</b> = barely started.</p>
+<button class="alt" onclick="if(confirm('Clear all Habitly data on this device?')){localStorage.removeItem(KEY);location.reload()}">Reset my data</button></section>
+</div></main><footer>Habitly · Your data stays in this browser for now. Login & cloud sync coming next.</footer>
+<script>
+const KEY='habitly-v1', today=new Date(), iso=today.toISOString().slice(0,10);
+document.getElementById('today').textContent=today.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const routine=[['9:15 AM','Wake up'],['10:30 AM','Leave home'],['11:30 AM','Office login'],['2:00 PM','Lunch'],['8:30 PM','Office logout'],['9:30 PM','Reach home'],['10:00 PM','Dinner'],['Flexible','Gym'],['Flexible','Sleep']];
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{days:{},goals:[{name:'Get fit',habits:[{name:'Gym',days:[0,0,0,0,0,0,0]}]},{name:'Eat clean',habits:[{name:'No junk food',days:[0,0,0,0,0,0,0]}]}]};
+S.days[iso]=S.days[iso]||{routine:{},meals:[],water:0};
+const D=S.days[iso], save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+function render(){
+ document.getElementById('routine').innerHTML=routine.map((r,i)=>`<div class="row"><span class="time">${r[0]}</span><span style="flex:1">${r[1]}</span><button class="${D.routine[i]==='done'?'done':D.routine[i]==='skip'?'skip':'alt'}" onclick="mark(${i})">${D.routine[i]||'Mark'}</button></div>`).join('');
+ const t=D.meals.reduce((a,m)=>({c:a.c+m.cal,p:a.p+m.pro,s:a.s+m.sug}),{c:0,p:0,s:0});
+ document.getElementById('stats').innerHTML=[['Calories',t.c],['Protein',t.p+'g'],['Sugar',t.s+'g'],['Water',(D.water/1000)+'L']].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ document.getElementById('meals').innerHTML=D.meals.map(m=>`<div class="row"><span style="flex:1"><b>${m.type}</b><small>${m.name}</small></span><span>${m.cal} kcal</span></div>`).join('')||'<p style="color:#777">No food logged yet.</p>';
+ let total=0,done=0;
+ document.getElementById('goals').innerHTML=S.goals.map((g,gi)=>{
+   let gt=0,gd=0; const habits=g.habits.map((h,hi)=>{gt+=7;gd+=h.days.filter(x=>x===1).length;
+     return `<div class="week"><span>${h.name}</span>${h.days.map((v,di)=>`<button class="day ${v===1?'on':v===2?'skipped':''}" title="${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][di]}" onclick="tap(${gi},${hi},${di})">${v===1?'✓':v===2?'–':''}</button>`).join('')}</div>`}).join('');
+   total+=gt;done+=gd;const pct=gt?Math.round(gd/gt*100):0,label=pct>=50?'Moving':pct>=20?'Slipping':'Sitting',cls=pct>=50?'':pct>=20?'slip':'sit';
+   return `<div style="margin:16px 0"><b>${g.name}</b> <span class="badge ${cls}">${pct}% · ${label}</span>${habits}</div>`}).join('')||'<p>No goals yet.</p>';
+ const wp=total?Math.round(done/total*100):0;
+ document.getElementById('scoreText').innerHTML=`<b style="font-size:34px">${wp}%</b> &nbsp;<span class="badge ${wp>=50?'':wp>=20?'slip':'sit'}">${wp>=50?'Moving':wp>=20?'Slipping':'Sitting'}</span>`;
+ save();
+}
+function mark(i){D.routine[i]=D.routine[i]==='done'?'skip':D.routine[i]==='skip'?undefined:'done';render()}
+function addMeal(){const n=mealName.value.trim();if(!n)return alert('Write what you ate');D.meals.push({type:mealType.value,name:n,cal:+cal.value||0,pro:+pro.value||0,sug:+sug.value||0});mealName.value=cal.value=pro.value=sug.value='';render()}
+function addWater(ml){D.water+=ml;render()}
+function addGoal(){if(!goalName.value.trim()||!habitName.value.trim())return alert('Add goal and habit');S.goals.push({name:goalName.value.trim(),habits:[{name:habitName.value.trim(),days:[0,0,0,0,0,0,0]}]});goalName.value=habitName.value='';render()}
+function tap(g,h,d){const a=S.goals[g].habits[h].days;a[d]=(a[d]+1)%3;render()}
+render();
+</script></body></html>
